@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Измерительный прибор: что мы видим?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #1e3c72, #2a5298);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .game-area {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            display: block;
+        }
+        
+        .final-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .object {
+            width: 100%;
+            height: 200px;
+            background: #0a1931;
+            border-radius: 10px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #2a5298;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .object-content {
+            font-size: 2.5rem;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .instrument-btn {
+            padding: 12px 20px;
+            background: #ff6b6b;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+            font-size: 1rem;
+        }
+        
+        .instrument-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .instrument-btn.active {
+            background: #4ecdc4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+        }
+        
+        .display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #4ecdc4;
+        }
+        
+        .reading {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+        
+        .philosophy {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 5px solid #ff6b6b;
+        }
+        
+        .philosophy h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+        
+        .score {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .score-value {
+            font-size: 2rem;
+            color: #ffd166;
+            margin: 10px 0;
+        }
+        
+        .task {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .task-text {
+            font-size: 1.1rem;
+            color: #ffd166;
+            margin-bottom: 10px;
+        }
+        
+        .object-counter {
+            font-size: 1.2rem;
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+        
+        .continue-btn {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .continue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+        }
+        
+        .win-icon {
+            font-size: 5rem;
+            margin: 20px 0;
+            color: #ffd166;
+        }
+        
+        .lose-icon {
+            font-size: 5rem;
+            margin: 20px 0;
+            color: #ff6b6b;
+        }
+        
+        .final-title {
+            font-size: 2.5rem;
+            margin: 20px 0;
+        }
+        
+        .win-title {
+            color: #4ecdc4;
+        }
+        
+        .lose-title {
+            color: #ff6b6b;
+        }
+        
+        .final-message {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        .final-philosophy {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 3px solid #ffd166;
+        }
+        
+        .final-philosophy h3 {
+            color: #ffd166;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .qr-code {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.3);
+        }
+        
+        .qr-box {
+            width: 150px;
+            height: 150px;
+            background: white;
+            margin: 15px auto;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .instrument-btn {
+                min-width: 100%;
+            }
+            
+            .final-title {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Анимации */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧰 Измерительный прибор в инженерной деятельности</h1>
+            <div class="tagline">Философский эксперимент: один объект - три реальности</div>
+        </header>
+        
+        <div class="task">
+            <div class="task-text">Задание: Определите объект по показаниям приборов</div>
+            <div class="object-counter">Объект: <span id="currentObject">1</span> из 3</div>
+        </div>
+        
+        <!-- Основной экран игры -->
+        <div class="game-area" id="gameArea">
+            <h2>🔍 Объект исследования</h2>
+            <div class="object">
+                <div class="object-content" id="objectDisplay">❓</div>
+            </div>
+            
+            <h2>📏 Выберите прибор</h2>
+            <div class="controls">
+                <button class="instrument-btn active" data-instrument="ruler">📐 Линейка</button>
+                <button class="instrument-btn" data-instrument="thermometer">🌡️ Термометр</button>
+                <button class="instrument-btn" data-instrument="multimeter">🔌 Мультиметр</button>
+            </div>
+            
+            <div class="display">
+                <div class="reading" id="instrumentName">Линейка</div>
+                <div id="measurementResult">Измеряет размеры в сантиметрах</div>
+            </div>
+            
+            <div class="philosophy">
+                <h3>💭 Философский вопрос</h3>
+                <p id="philosophyText">Линейка показывает только размер, но не показывает температуру или напряжение. Какой прибор показывает "истину"?</p>
+            </div>
+            
+            <div class="score">
+                <h3>Ваш результат</h3>
+                <div class="score-value" id="score">0/3</div>
+                <p>Угадано объектов: <span id="correctAnswers">0</span> из <span id="totalObjects">3</span></p>
+                
+                <div style="margin-top: 15px;">
+                    <button id="guessBtn" style="background: #4ecdc4; color: white; border: none; padding: 12px 25px; border-radius: 50px; margin: 5px; cursor: pointer; font-weight: bold;">Угадать объект</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Экран победы (3/3) -->
+        <div class="final-screen" id="winScreen">
+            <div class="win-icon">🏆</div>
+            <h2 class="final-title win-title">Поздравляем!</h2>
+            <div class="score-value">3/3</div>
+            <p class="final-message">Вы успешно определили все 3 объекта, используя разные измерительные приборы!</p>
+            
+            <div class="final-philosophy">
+                <h3>🎯 Философский вывод эксперимента</h3>
+                <p style="font-size: 1.1rem; line-height: 1.6;">
+                    <strong>Ни один прибор не показывает полную истину.</strong><br><br>
+                    • Линейка показывает форму, но не свойства<br>
+                    • Термометр показывает температуру, но не материал<br>
+                    • Мультиметр показывает электричество, но не суть<br><br>
+                    <em>Инженерная деятельность — это искусство синтеза:</em> объединения данных разных приборов, чтобы увидеть объект целиком. Прибор не просто измеряет — он конструирует реальность, доступную для нашего понимания.
+                </p>
+            </div>
+            
+            <button class="continue-btn" id="restartBtn">🔄 Начать заново</button>
+        </div>
+        
+        <!-- Экран среднего результата (1-2/3) -->
+        <div class="final-screen" id="averageScreen">
+            <div class="win-icon">📊</div>
+            <h2 class="final-title" style="color: #ffd166;">Хороший результат!</h2>
+            <div class="score-value" id="averageScore">0/3</div>
+            <p class="final-message" id="averageMessage">Вы определили некоторые объекты правильно.</p>
+            
+            <div class="final-philosophy">
+                <h3>🎯 Философский вывод эксперимента</h3>
+                <p style="font-size: 1.1rem; line-height: 1.6;">
+                    <strong>Измерение — это интерпретация.</strong><br><br>
+                    Каждый прибор даёт лишь фрагмент информации. Ваша задача как инженера — собирать эти фрагменты в целостную картину.<br><br>
+                    <em>Ваш результат показывает:</em> для понимания объекта нужны не только данные приборов, но и критическое мышление, чтобы правильно их интерпретировать.
+                </p>
+            </div>
+            
+            <button class="continue-btn" id="restartBtnAverage">🔄 Начать заново</button>
+        </div>
+        
+        <!-- Экран проигрыша (0/3) -->
+        <div class="final-screen" id="loseScreen">
+            <div class="lose-icon">🤔</div>
+            <h2 class="final-title lose-title">Есть над чем подумать!</h2>
+            <div class="score-value" id="loseScore">0/3</div>
+            <p class="final-message">Показания приборов могут быть обманчивы, если рассматривать их по отдельности.</p>
+            
+            <div class="final-philosophy">
+                <h3>🎯 Философский вывод эксперимента</h3>
+                <p style="font-size: 1.1rem; line-height: 1.6;">
+                    <strong>Прибор измеряет не объект, а взаимодействие с ним.</strong><br><br>
+                    • Линейка измеряет отражение света от границ<br>
+                    • Термометр измеряет передачу тепла<br>
+                    • Мультиметр измеряет поток электронов<br><br>
+                    <em>Этот эксперимент доказывает:</em> нельзя полагаться на один прибор. Истина рождается в сопоставлении разных измерений и понимании ограничений каждого метода.
+                </p>
+            </div>
+            
+            <button class="continue-btn" id="restartBtnLose">🔄 Попробовать снова</button>
+        </div>
+        
+        <button class="continue-btn" id="continueBtn" style="display: none;">➡️ Продолжить</button>
+        
+    </div>
+
+    <script>
+        // Объекты для угадывания
+        const objects = [
+            {
+                name: "Металлический стержень",
+                description: "Стальной прут диаметром 2 см",
+                ruler: "Длина: 50 см, Диаметр: 2 см",
+                thermometer: "Температура: 22°C (комнатная)",
+                multimeter: "Сопротивление: 0.5 Ом (проводит ток)"
+            },
+            {
+                name: "Стакан с водой",
+                description: "Стеклянный стакан на 300 мл",
+                ruler: "Высота: 12 см, Диаметр: 7 см",
+                thermometer: "Температура: 65°C (горячая)",
+                multimeter: "Сопротивление: ∞ (не проводит ток)"
+            },
+            {
+                name: "Батарейка АА",
+                description: "Щелочная батарейка 1.5V",
+                ruler: "Длина: 5 см, Диаметр: 1.4 см",
+                thermometer: "Температура: 21°C (прохладная)",
+                multimeter: "Напряжение: 1.5V, Сопротивление: 0.1 Ом"
+            }
+        ];
+        
+        // Текущее состояние игры
+        let currentObject = null;
+        let score = 0;
+        let currentObjectIndex = 0;
+        let currentInstrument = 'ruler';
+        let gameCompleted = false;
+        let answeredObjects = 0; // Счетчик отвеченных объектов
+        
+        // Элементы DOM
+        const objectDisplay = document.getElementById('objectDisplay');
+        const measurementResult = document.getElementById('measurementResult');
+        const philosophyText = document.getElementById('philosophyText');
+        const instrumentName = document.getElementById('instrumentName');
+        const scoreDisplay = document.getElementById('score');
+        const correctAnswersDisplay = document.getElementById('correctAnswers');
+        const currentObjectDisplay = document.getElementById('currentObject');
+        const guessBtn = document.getElementById('guessBtn');
+        const continueBtn = document.getElementById('continueBtn');
+        
+        // Экраны
+        const gameArea = document.getElementById('gameArea');
+        const winScreen = document.getElementById('winScreen');
+        const averageScreen = document.getElementById('averageScreen');
+        const loseScreen = document.getElementById('loseScreen');
+        
+        // Кнопки рестарта
+        const restartBtn = document.getElementById('restartBtn');
+        const restartBtnAverage = document.getElementById('restartBtnAverage');
+        const restartBtnLose = document.getElementById('restartBtnLose');
+        
+        const instrumentBtns = document.querySelectorAll('.instrument-btn');
+        
+        // Фразы для философских вопросов
+        const philosophyQuestions = {
+            ruler: "Линейка показывает только размер. Но разве объект — это только его геометрия?",
+            thermometer: "Термометр показывает температуру. Но что такое тепло без материала, который его сохраняет?",
+            multimeter: "Мультиметр показывает электрические свойства. Но где здесь сам объект?"
+        };
+        
+        // Начало игры
+        function startGame() {
+            // Сброс состояния
+            score = 0;
+            currentObjectIndex = 0;
+            answeredObjects = 0;
+            gameCompleted = false;
+            
+            // Скрыть все финальные экраны, показать игровую область
+            winScreen.style.display = 'none';
+            averageScreen.style.display = 'none';
+            loseScreen.style.display = 'none';
+            gameArea.style.display = 'block';
+            continueBtn.style.display = 'none';
+            
+            // Начать первый раунд
+            startNextRound();
+        }
+        
+        // Начало нового раунда
+        function startNextRound() {
+            // Обновляем счетчик объектов
+            currentObjectDisplay.textContent = currentObjectIndex + 1;
+            
+            // Выбираем текущий объект
+            currentObject = objects[currentObjectIndex];
+            
+            // Сбрасываем отображение
+            objectDisplay.textContent = "❓";
+            objectDisplay.style.fontSize = "4rem";
+            objectDisplay.style.color = "white";
+            objectDisplay.classList.remove('pulse', 'fade-in');
+            
+            // Сбрасываем приборы
+            instrumentBtns.forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-instrument="ruler"]').classList.add('active');
+            currentInstrument = 'ruler';
+            
+            // Обновляем отображение
+            updateInstrumentDisplay();
+            updateScore();
+            
+            // Активируем кнопку угадать
+            guessBtn.disabled = false;
+            guessBtn.style.opacity = "1";
+            guessBtn.textContent = "Угадать объект";
+        }
+        
+        // Обновление счета
+        function updateScore() {
+            scoreDisplay.textContent = `${score}/3`;
+            correctAnswersDisplay.textContent = score;
+        }
+        
+        // Обновление отображения прибора
+        function updateInstrumentDisplay() {
+            measurementResult.textContent = currentObject[currentInstrument];
+            instrumentName.textContent = getInstrumentName(currentInstrument);
+            philosophyText.textContent = philosophyQuestions[currentInstrument];
+        }
+        
+        // Получение названия прибора
+        function getInstrumentName(instrument) {
+            switch(instrument) {
+                case 'ruler': return '📐 Линейка';
+                case 'thermometer': return '🌡️ Термометр';
+                case 'multimeter': return '🔌 Мультиметр';
+                default: return 'Прибор';
+            }
+        }
+        
+        // Проверка догадки
+        function checkGuess(guess) {
+            if (!currentObject || gameCompleted) return;
+            
+            const isCorrect = guess === currentObject.name;
+            answeredObjects++;
+            
+            if (isCorrect) {
+                score++;
+                updateScore();
+                
+                // Анимация успеха
+                objectDisplay.textContent = "✅";
+                objectDisplay.style.fontSize = "4rem";
+                objectDisplay.style.color = "#4ecdc4";
+                objectDisplay.classList.add('pulse');
+                
+                // Показываем правильный объект
+                setTimeout(() => {
+                    objectDisplay.textContent = currentObject.name;
+                    objectDisplay.style.fontSize = "1.8rem";
+                    objectDisplay.style.color = "#ffd166";
+                    objectDisplay.classList.remove('pulse');
+                    objectDisplay.classList.add('fade-in');
+                }, 1500);
+                
+                // Философский вывод при успехе
+                philosophyText.innerHTML = `
+                    <span style="color: #4ecdc4">✅ Правильно! Это ${currentObject.name}.</span><br><br>
+                    <strong>Вы правильно определили объект, используя разные приборы.</strong><br>
+                    Каждый прибор показывал лишь одну грань объекта, но вместе они дали полную картину.
+                `;
+                
+            } else {
+                // Анимация ошибки
+                objectDisplay.textContent = "❌";
+                objectDisplay.style.fontSize = "4rem";
+                objectDisplay.style.color = "#ff6b6b";
+                
+                // Показываем правильный ответ
+                setTimeout(() => {
+                    objectDisplay.textContent = currentObject.name;
+                    objectDisplay.style.fontSize = "1.8rem";
+                    objectDisplay.style.color = "#ffd166";
+                    objectDisplay.classList.add('fade-in');
+                }, 1500);
+                
+                // Философский вывод при ошибке
+                philosophyText.innerHTML = `
+                    <span style="color: #ff6b6b">❌ Не угадали</span><br><br>
+                    Объект был: <strong>${currentObject.name}</strong><br>
+                    <strong>Вывод:</strong> Один прибор даёт неполную картину. Нужно сопоставлять данные разных измерений.
+                `;
+            }
+            
+            // Делаем кнопку угадать неактивной
+            guessBtn.disabled = true;
+            guessBtn.style.opacity = "0.5";
+            guessBtn.textContent = isCorrect ? "Объект угадан!" : "Объект не угадан";
+            
+            // Показываем кнопку "Продолжить" через 2 секунды
+            setTimeout(() => {
+                continueBtn.style.display = 'block';
+                continueBtn.classList.add('fade-in');
+            }, 2000);
+        }
+        
+        // Переход к следующему объекту
+        function goToNextObject() {
+            currentObjectIndex++;
+            
+            // Проверяем, закончилась ли игра
+            if (currentObjectIndex >= objects.length) {
+                showFinalScreen();
+            } else {
+                // Начинаем следующий раунд
+                continueBtn.style.display = 'none';
+                startNextRound();
+            }
+        }
+        
+        // Показать финальный экран в зависимости от результата
+        function showFinalScreen() {
+            gameArea.style.display = 'none';
+            continueBtn.style.display = 'none';
+            
+            if (score === 3) {
+                // Победа - все 3 объекта угаданы
+                winScreen.style.display = 'block';
+                winScreen.classList.add('fade-in');
+                const winIcon = document.querySelector('#winScreen .win-icon');
+                winIcon.classList.add('pulse');
+                
+            } else if (score >= 1) {
+                // Средний результат (1-2 из 3)
+                averageScreen.style.display = 'block';
+                averageScreen.classList.add('fade-in');
+                document.querySelector('#averageScreen .win-icon').classList.add('pulse');
+                document.getElementById('averageScore').textContent = `${score}/3`;
+                
+                const messages = [
+                    "Вы поняли важность сопоставления данных разных приборов.",
+                    "Вы увидели, как каждый прибор раскрывает лишь часть истины.",
+                    "Вы осознали, что инженеру нужно критически оценивать показания приборов."
+                ];
+                document.getElementById('averageMessage').textContent = messages[score - 1];
+                
+            } else {
+                // Проигрыш (0 из 3)
+                loseScreen.style.display = 'block';
+                loseScreen.classList.add('fade-in');
+                document.querySelector('#loseScreen .lose-icon').classList.add('pulse');
+                document.getElementById('loseScore').textContent = "0/3";
+            }
+        }
+        
+        // Инициализация
+        function init() {
+            startGame();
+            
+            // Обработчики для кнопок приборов
+            instrumentBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (gameCompleted) return;
+                    
+                    instrumentBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentInstrument = btn.dataset.instrument;
+                    updateInstrumentDisplay();
+                });
+            });
+            
+            // Обработчик для кнопки "Угадать"
+            guessBtn.addEventListener('click', () => {
+                if (!currentObject || gameCompleted) return;
+                
+                // Создаем модальное окно с выбором
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0; left: 0;
+                    width: 100%; height: 100%;
+                    background: rgba(0,0,0,0.8);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                `;
+                
+                const modalContent = document.createElement('div');
+                modalContent.style.cssText = `
+                    background: #1e3c72;
+                    padding: 30px;
+                    border-radius: 15px;
+                    max-width: 500px;
+                    width: 90%;
+                    border: 3px solid #4ecdc4;
+                `;
+                
+                modalContent.innerHTML = `
+                    <h2 style="margin-bottom: 20px; color: #ffd166;">Что это за объект?</h2>
+                    <p style="margin-bottom: 20px;">На основе показаний приборов выберите объект:</p>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        ${objects.map(obj => `
+                            <button class="guess-option" style="
+                                background: rgba(255,255,255,0.1);
+                                border: 2px solid #2a5298;
+                                color: white;
+                                padding: 15px;
+                                border-radius: 10px;
+                                cursor: pointer;
+                                transition: all 0.3s;
+                                font-size: 1rem;
+                            " data-name="${obj.name}">
+                                ${obj.name}<br>
+                                <small style="opacity: 0.7;">${obj.description}</small>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button id="closeModal" style="
+                        background: #ff6b6b;
+                        color: white;
+                        border: none;
+                        padding: 10px 20px;
+                        border-radius: 50px;
+                        margin-top: 20px;
+                        cursor: pointer;
+                        width: 100%;
+                    ">Отмена</button>
+                `;
+                
+                // Обработчики для кнопок угадывания
+                modalContent.querySelectorAll('.guess-option').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const guess = btn.dataset.name;
+                        checkGuess(guess);
+                        document.body.removeChild(modal);
+                    });
+                    
+                    btn.addEventListener('mouseover', () => {
+                        btn.style.background = 'rgba(78, 205, 196, 0.2)';
+                        btn.style.borderColor = '#4ecdc4';
+                    });
+                    
+                    btn.addEventListener('mouseout', () => {
+                        btn.style.background = 'rgba(255,255,255,0.1)';
+                        btn.style.borderColor = '#2a5298';
+                    });
+                });
+                
+                // Кнопка отмены
+                modalContent.querySelector('#closeModal').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+                
+                modal.appendChild(modalContent);
+                document.body.appendChild(modal);
+            });
+            
+            // Обработчик для кнопки "Продолжить"
+            continueBtn.addEventListener('click', goToNextObject);
+            
+            // Обработчики для кнопок рестарта
+            restartBtn.addEventListener('click', startGame);
+            restartBtnAverage.addEventListener('click', startGame);
+            restartBtnLose.addEventListener('click', startGame);
+        }
+        
+        // Запускаем игру при загрузке
+        window.addEventListener('DOMContentLoaded', init);
+        
+        // Для отладки
+        console.log("Игра 'Измерительный прибор: что мы видим?'");
+        console.log("3 объекта, 3 прибора, разные финальные экраны в зависимости от результата");
+    </script>
+</body>
+</html>
